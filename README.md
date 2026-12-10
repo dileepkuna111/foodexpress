@@ -29,7 +29,3 @@ Register, log in, search menu, add dishes, change quantities, checkout, confirm 
 
 ## Scope and limitations
 Demo/MVP, not production-ready. Cash on delivery only; no real payment gateway, live GPS, delivery partner dispatch, restaurant onboarding, or OTP. Status is manually updated by admin. Illustrations are emoji, not restaurant photography. Browser local storage holds cart and short-lived JWT; production should use secure HttpOnly cookies, stronger operational security, idempotent checkout, pagination, audit logs, and automated integration tests. Prices are verified server-side and delivery fee is fixed at INR 40. Mixed restaurant carts are allowed for this demo. JavaScript syntax checked; database integration and AWS deployment have not been executed in this environment. Dependencies are not bundled; npm install requires internet.
-
-
-## DevOps lab
-See `ops/STEP_BY_STEP.md`, `ops/TESTING.md`, `Dockerfile`, `Jenkinsfile`, `.gitlab-ci.yml`, `terraform/`, and `k8s/` for a low-cost hands-on deployment path. This lab is **not** a ready-made production deployment.
