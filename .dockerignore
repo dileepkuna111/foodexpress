@@ -1,0 +1,11 @@
+.git
+.gitlab-ci.yml
+.env
+.env.*
+!.env.example
+node_modules
+*.log
+terraform
+k8s
+ops
+README.md

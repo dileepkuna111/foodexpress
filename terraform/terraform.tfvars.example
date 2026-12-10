@@ -1,0 +1,4 @@
+aws_region     = "ap-south-1"
+instance_type  = "t3.small"
+ssh_key_name   = "YOUR_EC2_KEY_PAIR_NAME"
+my_ip_cidr     = "YOUR_PUBLIC_IPV4/32"

@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: foodexpress
+  namespace: foodexpress
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: foodexpress }
+  template:
+    metadata:
+      labels: { app: foodexpress }
+    spec:
+      containers:
+        - name: web
+          image: foodexpress:lab
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: foodexpress-env
+          readinessProbe:
+            httpGet: { path: /health, port: 3000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: 3000 }
+            initialDelaySeconds: 20
+            periodSeconds: 15
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 384Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: foodexpress
+  namespace: foodexpress
+spec:
+  selector: { app: foodexpress }
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000
+  type: ClusterIP

@@ -1,0 +1,22 @@
+stages: [validate, trigger]
+validate:
+  image: node:22-bookworm-slim
+  stage: validate
+  script:
+    - node --check server.js
+    - node --check public/app.js
+    - npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+    - npm ci --no-audit --no-fund
+    - npm audit --omit=dev --audit-level=high
+trigger_jenkins:
+  stage: trigger
+  image: alpine:3.21
+  before_script:
+    - apk add --no-cache curl
+  script:
+    - test -n "$JENKINS_JOB_TOKEN"
+    - test -n "$JENKINS_TRIGGER_URL"
+    - 'curl --fail --silent --show-error --retry 2 --request POST --data-urlencode "token=$JENKINS_JOB_TOKEN" "$JENKINS_TRIGGER_URL"'
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
