@@ -2,7 +2,14 @@ require('dotenv').config();
 const express=require('express'), mysql=require('mysql2/promise'), bcrypt=require('bcryptjs'), jwt=require('jsonwebtoken'), helmet=require('helmet'), rateLimit=require('express-rate-limit'), fs=require('fs');
 if(!process.env.JWT_SECRET || process.env.JWT_SECRET.length<32) throw Error('Set JWT_SECRET (32+ characters)');
 const db=mysql.createPool({host:process.env.DB_HOST,user:process.env.DB_USER,password:process.env.DB_PASSWORD,database:process.env.DB_NAME,port:Number(process.env.DB_PORT||3306),connectionLimit:10,charset:'utf8mb4',...(process.env.DB_CA_FILE?{ssl:{ca:fs.readFileSync(process.env.DB_CA_FILE),rejectUnauthorized:true}}:{})});
-const app=express(); app.use(helmet()); app.use(express.json({limit:'32kb'})); app.use(express.static('public'));
+const app=express(); app.set('trust proxy', 1); app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      upgradeInsecureRequests: null
+    }
+  },
+  strictTransportSecurity: false
+})); app.use(express.json({limit:'32kb'})); app.use(express.static('public'));
 const wrap=f=>(req,res,next)=>Promise.resolve(f(req,res,next)).catch(next); const query=async(s,p=[]) => (await db.execute(s,p))[0];
 function auth(req,res,next){try{req.user=jwt.verify((req.headers.authorization||'').replace(/^Bearer /,''),process.env.JWT_SECRET);next()}catch{res.status(401).json({error:'Please log in'})}}
 const admin=wrap(async(req,res,next)=>{const u=await query('SELECT role FROM users WHERE id=?',[req.user.id]);if(u[0]?.role!=='admin')return res.status(403).json({error:'Admin only'});next()});
